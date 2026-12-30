@@ -22,8 +22,8 @@ Os arquivos precisam ficar soltos na página principal do repositório, sem past
    - **Region:** Virginia (a mais perto do Brasil)
    - **Build Command:** `npm install`
    - **Start Command:** `node server.js`
-   - **Instance Type:** Free
-4. Toque em **Deploy Web Service** e espere aparecer **Live**.
+   - **Compute:** Free
+4. Toque em **Deploy** e espere aparecer **Live**.
 5. Abra o link que ele mostra (exemplo: `https://final-zone.onrender.com`). Esse é o link do jogo.
 
 ## 3. Jogar com amigos
@@ -69,6 +69,8 @@ No começo de `cs.js` ficam rodadas, tempo de loja, dinheiro e gás. Se mudar os
 ## Conferir se está tudo certo
 
 Abra `https://SEU-LINK.onrender.com/saude`. Ele mostra as salas abertas, os jogadores e se o banco e o Google estão ligados.
+
+Em `relatos` aparecem os erros que os celulares contaram: em que tela o jogo estava, o modelo do aparelho e a versão do navegador. Nenhum nome ou conversa é guardado. Essa página pode ser vista por qualquer pessoa que tenha o link.
 
 ## Arquivos
 

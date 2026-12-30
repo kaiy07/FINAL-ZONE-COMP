@@ -27,12 +27,20 @@ main{position:fixed;inset:0;display:grid;place-content:center;gap:16px;text-alig
   if(!B){
    for(const u of F){try{B=await baixa(u);break}catch(e){console.warn('fonte falhou',u,e)}}
    if(!B)throw Error('sem jogo')
-   if(G)try{for(const k of await G.keys())await G.delete(k);await G.put(K,new Response(B.slice(0),{headers:{'Content-Type':'application/octet-stream'}}))}catch{}
+   if(G)try{for(const k of await G.keys())await G.delete(k);await G.put(K,new Response(new Blob([B]),{headers:{'Content-Type':'application/octet-stream'}}))}catch{}
   }
   $('b').style.width='100%';diz('Abrindo…')
-  const L=new Blob([B]).stream().pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream()).getReader();B=null
-  let q=await L.read();document.open()
-  while(!q.done){document.write(q.value);q=await L.read()}
+  const pronto=new Blob([B]);try{B.transfer(0)}catch{}
+  const L=pronto.stream().pipeThrough(new DecompressionStream('gzip')).getReader();B=null
+  // Começo do arquivo: personagens em binário. O resto é a página do jogo.
+  let q=await L.read(),c=q.value
+  while(c.length<8){q=await L.read();const d=new Uint8Array(c.length+q.value.length);d.set(c);d.set(q.value,c.length);c=d}
+  let n=new DataView(c.buffer,c.byteOffset).getUint32(4,true),P=new Uint8Array(n),k=0;c=c.subarray(8)
+  while(c.length<n-k){P.set(c,k);k+=c.length;c=(await L.read()).value}
+  P.set(c.subarray(0,n-k),k);c=c.subarray(n-k);window.FZPAC=new Blob([P]);P=null
+  const D=new TextDecoder();document.open()
+  for(;;){document.write(D.decode(c,{stream:true}));q=await L.read();if(q.done)break;c=q.value}
+  document.write(D.decode())
   document.close()
  }catch(e){console.error(e);diz('Não consegui baixar o jogo. Confira a internet.');$('r').hidden=false}
 })()
