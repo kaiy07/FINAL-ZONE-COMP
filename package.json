@@ -1,0 +1,9 @@
+{
+  "name": "final-zone-servidor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor do Final Zone: Contra Squad, squad, mata-mata e Battle Royale com amigos",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}

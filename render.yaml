@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: final-zone
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /saude
+    envVars:
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false

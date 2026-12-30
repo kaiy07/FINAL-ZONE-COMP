@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#071928"><title>FINAL ZONE</title>
+<style>html,body{margin:0;height:100%;background:radial-gradient(120% 90% at 50% 20%,#12405f,#071928 60%,#04101c);color:#fff;font-family:Arial,sans-serif;overflow:hidden}
+main{position:fixed;inset:0;display:grid;place-content:center;gap:16px;text-align:center;padding:20px}h1{margin:0;font:italic 900 clamp(38px,11vmin,84px)/1 Arial;letter-spacing:-.03em}h1 b{color:#ffc62e}
+#t{width:min(76vw,430px);height:12px;background:#ffffff22;border-radius:8px;overflow:hidden;margin:auto}#b{height:100%;width:0;background:linear-gradient(90deg,#ff9a2e,#ffd34d);border-radius:8px;transition:width .2s}p{margin:0;color:#b9d3e4;font-size:15px;min-height:20px}button{font:900 17px Arial;border:0;border-radius:12px;background:#ffc62e;color:#07192b;padding:12px 24px;justify-self:center}</style></head>
+<body><main><h1>FINAL <b>ZONE</b></h1><div id="t"><div id="b"></div></div><p id="m">Preparando…</p><button id="r" hidden>TENTAR DE NOVO</button></main>
+<script>
+(async()=>{
+ const F="@FONTES@",V='@VERSAO@',N="@TAMANHO@",$=i=>document.getElementById(i),diz=t=>$('m').textContent=t,K='/guardado/'+V
+ $('r').onclick=()=>location.reload()
+ // Confere se o arquivo chegou inteiro e é mesmo o desta versão
+ const certo=async b=>{if(b.byteLength!==N)return false;if(!window.crypto||!crypto.subtle)return true;const h=new Uint8Array(await crypto.subtle.digest('SHA-256',b));return [...h].map(x=>x.toString(16).padStart(2,'0')).join('')===V}
+ async function baixa(u){
+  const c=new AbortController();let t=setTimeout(()=>c.abort(),20000)
+  try{
+   const r=await fetch(u,{signal:c.signal,credentials:'omit'});if(!r.ok||!r.body)throw Error(r.status)
+   const L=r.body.getReader(),b=new Uint8Array(N);let n=0
+   for(;;){const {done,value}=await L.read();if(done)break;if(n+value.length>N)throw Error('tamanho');b.set(value,n);n+=value.length;clearTimeout(t);t=setTimeout(()=>c.abort(),20000)
+    $('b').style.width=n/N*100+'%';diz('Baixando o jogo  '+(n/1048576).toFixed(1)+' de '+(N/1048576).toFixed(1)+' MB  ·  só na primeira vez')}
+   if(!await certo(b.buffer))throw Error('incompleto');return b.buffer
+  }finally{clearTimeout(t)}
+ }
+ try{
+  if(!('DecompressionStream' in window)){diz('Atualize o navegador para jogar. O Chrome mais novo funciona.');return}
+  let G=null,B=null;try{G=await caches.open('final-zone')}catch{}
+  if(G)try{const r=await G.match(K);if(r){B=await r.arrayBuffer();if(B.byteLength!==N)B=null}}catch{}
+  if(!B){
+   for(const u of F){try{B=await baixa(u);break}catch(e){console.warn('fonte falhou',u,e)}}
+   if(!B)throw Error('sem jogo')
+   if(G)try{for(const k of await G.keys())await G.delete(k);await G.put(K,new Response(B.slice(0),{headers:{'Content-Type':'application/octet-stream'}}))}catch{}
+  }
+  $('b').style.width='100%';diz('Abrindo…')
+  const L=new Blob([B]).stream().pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream()).getReader();B=null
+  let q=await L.read();document.open()
+  while(!q.done){document.write(q.value);q=await L.read()}
+  document.close()
+ }catch(e){console.error(e);diz('Não consegui baixar o jogo. Confira a internet.');$('r').hidden=false}
+})()
+</script></body></html>
